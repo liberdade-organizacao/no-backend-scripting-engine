@@ -685,6 +685,7 @@ func RunLuaAction(appId int, userId int, actionScript string, inputData string, 
 	}
 	L.SetGlobal("now", L.NewFunction(nowFunction))
 	L.SetGlobal("compare_timestamps", L.NewFunction(compareTimestampsFunction))
+	registerJSON(L)
 	L.SetGlobal("encode_base64", L.NewFunction(luaEncodeBase64))
 	L.SetGlobal("decode_base64", L.NewFunction(luaDecodeBase64))
 	L.SetGlobal("encode_jwt_secret", L.NewFunction(luaEncodeJwtSecret))

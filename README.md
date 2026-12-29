@@ -42,6 +42,29 @@ For example:
 env GOOS=linux GOARCH=arm go build -o main.exe main/main.go
 ```
 
+## JSON files in Lua actions
+
+Use `from_json` to parse UTF-8 file contents and `to_json` to serialize a Lua value.
+For example, this action updates a counter in an existing user file.
+
+```lua
+function main(filename)
+  local doc = assert(from_json(download_user_file(filename)))
+  doc.count = doc.count + 1
+  local contents = assert(to_json(doc))
+  return upload_user_file(filename, contents) or "ok"
+end
+```
+
+Both helpers return `nil, error_message` on failure. Check the error when
+decoding a top-level boolean, since `false` is a valid result.
+
+* JSON objects use string keys. Arrays use consecutive integer keys starting
+  at 1. An empty Lua table encodes as `{}`. Use `from_json("[]")` for an empty array.
+* Use `json_null` for JSON null, including inside arrays and objects.
+* Numbers use Lua's floating-point precision. Values with magnitude above
+  9007199254740991 are rejected. Store large identifiers as strings.
+
 ## Development
 
 To run unit tests:
