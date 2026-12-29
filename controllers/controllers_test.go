@@ -222,6 +222,31 @@ func TestScriptsCanUploadAndDownloadFiles(t *testing.T) {
 	}
 }
 
+func TestScriptsCanEditJSONFiles(t *testing.T) {
+	const script = `
+function main(input)
+  assert(upload_user_file("counter.json", input) == nil)
+  local doc = assert(from_json(download_user_file("counter.json")))
+  doc.count = doc.count + 1
+  local contents = assert(to_json(doc))
+  assert(upload_user_file("counter.json", contents) == nil)
+  return download_user_file("counter.json")
+end`
+	controller, ids, _, action, err := setupBasicTest([]byte(script), "lua")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer controller.Close()
+
+	got, err := controller.RunLuaAction(ids["app_id"], ids["user_id"], string(action), `{"count":2}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != `{"count":3}` {
+		t.Fatalf("unexpected JSON file contents: %s", got)
+	}
+}
+
 const CHECK_SCRIPT = `
 function main(param)
  if check_user_file(param) then
